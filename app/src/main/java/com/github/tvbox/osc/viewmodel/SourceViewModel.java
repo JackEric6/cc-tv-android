@@ -1607,6 +1607,10 @@ public class SourceViewModel extends ViewModel {
     }
 
     static String cmsRefererForSourceKey(String sourceKey) {
+        if ("guazi".equalsIgnoreCase(sourceKey == null ? "" : sourceKey.trim())) {
+            // 瓜子 CDN 会根据官方播放器的来源校验播放请求；缺少该 Referer 时只返回约 20 秒预览。
+            return "http://WJiZxLXA2.com/";
+        }
         if ("ffzy".equals(sourceKey)) return "https://ffzy5.tv/";
         if ("lzi".equals(sourceKey)) return "https://lzizy.net/";
         if ("sony".equals(sourceKey)) return "https://suonizy.net/";

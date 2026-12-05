@@ -20,6 +20,14 @@ public class SourceViewModelTest {
     }
 
     @Test
+    public void guaziUsesTheOfficialPlaybackReferer() {
+        assertEquals("http://WJiZxLXA2.com/",
+                SourceViewModel.cmsRefererForSourceKey("guazi"));
+        assertEquals("http://WJiZxLXA2.com/",
+                SourceViewModel.cmsRefererForSourceKey("Guazi"));
+    }
+
+    @Test
     public void yparseTokenUsesOfficialResolverPage() {
         assertEquals("https://jx.yparse.com/index.php?url=YparseToken123",
                 SourceViewModel.normalizeCmsPlaybackUrl("yparse", "YparseToken123"));

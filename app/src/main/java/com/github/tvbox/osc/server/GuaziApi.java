@@ -92,9 +92,11 @@ final class GuaziApi {
         return request("/App/Resource/Vurl/show", params);
     }
 
-    String play(String vodId, String domainType, String vurlId, String resolution, String type) throws IOException {
+    String play(String vodId, String cloudId, String domainType, String vurlId,
+                String resolution, String type) throws IOException {
         JsonObject params = new JsonObject();
         params.addProperty("vod_id", vodId);
+        params.addProperty("vurl_cloud_id", cloudId);
         params.addProperty("domain_type", domainType);
         params.addProperty("vurl_id", vurlId);
         params.addProperty("resolution", resolution);

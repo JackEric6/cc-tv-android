@@ -20,6 +20,7 @@ final class GuaziPlayRequestProcess implements RequestProcess {
                                          Map<String, String> files) {
         try {
             String url = GuaziApi.get().play(value(params, "vod_id"),
+                    value(params, "vurl_cloud_id"),
                     value(params, "domain_type"), value(params, "vurl_id"),
                     value(params, "resolution"), value(params, "type"));
             NanoHTTPD.Response response = NanoHTTPD.newFixedLengthResponse(
