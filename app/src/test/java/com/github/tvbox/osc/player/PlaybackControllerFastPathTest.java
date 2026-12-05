@@ -41,6 +41,8 @@ public class PlaybackControllerFastPathTest {
         assertTrue(HawkConfig.M3U8_PURIFY_DEFAULT);
         assertTrue(PlaybackController.shouldPurifyM3u8(playlist, true, false));
         assertFalse(PlaybackController.shouldPurifyM3u8(playlist, true, false, "zanpian"));
+        assertFalse(PlaybackController.shouldPurifyM3u8(playlist, true, false, "guazi"));
+        assertFalse(PlaybackController.shouldPurifyM3u8(playlist, true, false, "Guazi"));
         assertTrue(PlaybackController.shouldPurifyM3u8(playlist, true, false, "ffzy"));
         assertTrue(PlaybackController.shouldPurifyM3u8(
                 "https://cdn.example/live/index.m3u8?url=token-value", true, false));
@@ -55,5 +57,7 @@ public class PlaybackControllerFastPathTest {
                 "https://site.example/play?url=https%3A%2F%2Fcdn.example%2Findex.m3u8", true, false));
         assertEquals(20_000L, PlaybackController.switchLineTimeoutForUrl(
                 playlist, true, false, "zanpian"));
+        assertEquals(20_000L, PlaybackController.switchLineTimeoutForUrl(
+                playlist, true, false, "guazi"));
     }
 }

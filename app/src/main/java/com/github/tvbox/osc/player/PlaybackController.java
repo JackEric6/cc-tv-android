@@ -1668,7 +1668,8 @@ public class PlaybackController {
 
     static boolean shouldPurifyM3u8(String url, boolean enabled, boolean noAd, String sourceKey) {
         if (!enabled || noAd || url == null) return false;
-        if ("zanpian".equalsIgnoreCase(sourceKey)) return false;
+        if ("zanpian".equalsIgnoreCase(sourceKey)
+                || "guazi".equalsIgnoreCase(sourceKey)) return false;
         String normalized = url.toLowerCase(Locale.ROOT);
         return !normalized.startsWith("http://127.0.0.1")
                 && normalized.contains(".m3u8")
