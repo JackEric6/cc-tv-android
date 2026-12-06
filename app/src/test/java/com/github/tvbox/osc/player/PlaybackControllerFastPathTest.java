@@ -2,11 +2,14 @@ package com.github.tvbox.osc.player;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import com.github.tvbox.osc.util.HawkConfig;
 
 import org.junit.Test;
+
+import java.util.HashMap;
 
 /** 直链快路径只识别媒体地址，不误把播放器页送进播放器。 */
 public class PlaybackControllerFastPathTest {
@@ -24,6 +27,14 @@ public class PlaybackControllerFastPathTest {
         assertFalse(PlaybackController.isDirectMediaUrl("https://site.example/vod/detail/42.html"));
         assertFalse(PlaybackController.isDirectMediaUrl("tvbox-xg:https://cdn.example/video.mp4"));
         assertFalse(PlaybackController.isDirectMediaUrl(""));
+    }
+
+    @Test
+    public void directGuaziPlaybackAddsHeadersRequiredForTheFullStream() {
+        HashMap<String, String> headers = PlaybackController.directMediaHeadersForSourceKey("guazi");
+        assertNotNull(headers);
+        assertEquals("KSPlayer", headers.get("User-Agent"));
+        assertEquals("http://WJiZxLXA2.com/", headers.get("Referer"));
     }
 
     @Test

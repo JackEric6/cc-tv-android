@@ -58,6 +58,12 @@ internal fun resolvePlaybackSourceKey(requestedSourceKey: String?, embeddedSourc
     return requested.ifEmpty { embeddedSourceKey?.trim().orEmpty() }
 }
 
+internal fun detailRequestTimeoutForSourceKey(sourceKey: String?, fallback: Boolean): Long = when {
+    sourceKey.equals("guazi", ignoreCase = true) -> 30_000L
+    fallback -> 6_000L
+    else -> 8_000L
+}
+
 /**
  * 详情展示元数据的匹配键。播放线路不参与匹配，避免同名片源互相覆盖播放状态。
  */
@@ -689,7 +695,6 @@ class DetailViewModel : ViewModel() {
             vodName = video.name ?: vodName
             vodPicture = video.pic ?: vodPicture
             publishSourceChips()
-            scheduleDetailTimeout()
             loadDetailInternal(video.id.orEmpty(), video.sourceKey.orEmpty())
             return
         }
@@ -757,11 +762,7 @@ class DetailViewModel : ViewModel() {
     private fun scheduleDetailTimeout() {
         if (detailTimeoutScheduled) return
         detailTimeoutScheduled = true
-        val timeout = if (fallbackLoadingCandidate) {
-            DETAIL_FALLBACK_DETAIL_TIMEOUT_MS
-        } else {
-            DETAIL_REQUEST_TIMEOUT_MS
-        }
+        val timeout = detailRequestTimeoutForSourceKey(sourceKey, fallbackLoadingCandidate)
         mainHandler.postDelayed({
             detailTimeoutScheduled = false
             if (!detailRequestInFlight) return@postDelayed
@@ -1210,8 +1211,6 @@ class DetailViewModel : ViewModel() {
             true,
         ) {}
 
-        private const val DETAIL_FALLBACK_DETAIL_TIMEOUT_MS = 6000L
-        private const val DETAIL_REQUEST_TIMEOUT_MS = 8000L
         private const val SOURCE_SEARCH_TIMEOUT_MS = 30_000L
         private const val SOURCE_SEARCH_CONCURRENCY = 6
     }

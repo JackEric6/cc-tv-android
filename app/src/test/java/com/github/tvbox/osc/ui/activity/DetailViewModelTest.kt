@@ -42,6 +42,14 @@ class DetailViewModelTest {
     }
 
     @Test
+    fun guaziDetailGetsEnoughTimeToLoadItsPlaybackLines() {
+        assertEquals(30_000L, detailRequestTimeoutForSourceKey("guazi", fallback = false))
+        assertEquals(30_000L, detailRequestTimeoutForSourceKey("Guazi", fallback = true))
+        assertEquals(8_000L, detailRequestTimeoutForSourceKey("xigua", fallback = false))
+        assertEquals(6_000L, detailRequestTimeoutForSourceKey("xigua", fallback = true))
+    }
+
+    @Test
     fun sameTitleMetadataFillsOnlyMissingFieldsAndKeepsPlaybackState() {
         val current = VodInfo().apply {
             id = "current-id"

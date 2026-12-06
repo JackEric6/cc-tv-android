@@ -1600,7 +1600,7 @@ public class PlaybackController {
         // 会把首帧延迟放大到数秒，并且某些站点会把直链误判成待解析页面。
         if (isDirectMediaUrl(vs.url)) {
             if (view != null) view.showParse(false);
-            playUrl(vs.url, Jianpian.playHeaders(sourceKey()));
+            playUrl(vs.url, directMediaHeadersForSourceKey(sourceKey()));
             return;
         }
         // p2p 取流是异步回调(可能数十秒):同样带发起时的代际,切集后旧地址不得起播
@@ -1660,6 +1660,16 @@ public class PlaybackController {
         return url.endsWith(".m3u8") || url.endsWith(".mp4") || url.endsWith(".m4v")
                 || url.endsWith(".mkv") || url.endsWith(".flv") || url.endsWith(".ts")
                 || url.endsWith(".webm") || url.endsWith(".mov") || url.endsWith(".mpd");
+    }
+
+    static HashMap<String, String> directMediaHeadersForSourceKey(String sourceKey) {
+        HashMap<String, String> headers = Jianpian.playHeaders(sourceKey);
+        HashMap<String, String> cmsHeaders = SourceViewModel.cmsPlaybackHeadersForSourceKey(sourceKey);
+        if (cmsHeaders != null) {
+            if (headers == null) headers = new HashMap<>();
+            headers.putAll(cmsHeaders);
+        }
+        return headers;
     }
 
     static boolean shouldPurifyM3u8(String url, boolean enabled, boolean noAd) {

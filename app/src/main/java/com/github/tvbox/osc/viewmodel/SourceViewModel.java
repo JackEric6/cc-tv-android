@@ -1598,6 +1598,20 @@ public class SourceViewModel extends ViewModel {
         }
     }
 
+    /** Request headers required by the source when a CMS URL is played directly. */
+    public static HashMap<String, String> cmsPlaybackHeadersForSourceKey(String sourceKey) {
+        String referer = cmsRefererForSourceKey(sourceKey);
+        String userAgent = cmsPlaybackUserAgentForSourceKey(sourceKey);
+        if (TextUtils.isEmpty(referer) && TextUtils.isEmpty(userAgent)) return null;
+
+        HashMap<String, String> headers = new HashMap<>();
+        headers.put("User-Agent", TextUtils.isEmpty(userAgent)
+                ? "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36"
+                : userAgent);
+        if (!TextUtils.isEmpty(referer)) headers.put("Referer", referer);
+        return headers;
+    }
+
     static String cmsPlaybackUserAgentForSourceKey(String sourceKey) {
         return "guazi".equalsIgnoreCase(sourceKey == null ? "" : sourceKey.trim()) ? "KSPlayer" : "";
     }
