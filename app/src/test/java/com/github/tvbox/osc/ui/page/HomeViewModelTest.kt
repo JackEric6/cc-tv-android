@@ -72,6 +72,25 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun guaziRecommendationCanStartWhenAnyLeadingCategoryFinishes() {
+        assertFalse(
+            HomeViewModel.hasSettledGuaziRecommendationSource(
+                listOf(PartitionState.Loading, PartitionState.Loading, PartitionState.Loading),
+            ),
+        )
+        assertTrue(
+            HomeViewModel.hasSettledGuaziRecommendationSource(
+                listOf(PartitionState.Loading, PartitionState.Ready, PartitionState.Loading),
+            ),
+        )
+        assertTrue(
+            HomeViewModel.hasSettledGuaziRecommendationSource(
+                listOf(PartitionState.Loading, PartitionState.Error, PartitionState.Loading),
+            ),
+        )
+    }
+
+    @Test
     fun defaultSortId_alwaysUsesFirstCategory() {
         val sorts = listOf(
             MovieSort.SortData("first", "国产剧"),

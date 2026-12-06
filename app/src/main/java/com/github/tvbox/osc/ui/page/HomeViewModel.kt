@@ -45,7 +45,13 @@ class HomeViewModel : ViewModel() {
         private const val GUAZI_RECOMMENDATION_IDS_KEY = "guazi_recommendation_ids_v2"
         private val FEEDBACK_HOME_SOURCE_KEYS = setOf("guazi", "xgzy", "jianpian")
 
-        internal const val HOME_PARTITION_CONCURRENCY = 8
+        // 瓜子首页每个栏目都会触发一次上游 API 请求；限制并发以免启动时集中压垮源站。
+        internal const val HOME_PARTITION_CONCURRENCY = 4
+
+        internal fun hasSettledGuaziRecommendationSource(states: List<PartitionState>): Boolean =
+            states.take(GUAZI_RECOMMENDATION_SOURCE_COUNT).any {
+                it == PartitionState.Ready || it == PartitionState.Empty || it == PartitionState.Error
+            }
 
         internal fun shouldShowHomeContent(
             bootReady: Boolean,
@@ -540,9 +546,12 @@ class HomeViewModel : ViewModel() {
             || partitions.value.any { it.videos.isNotEmpty() }
 
     private fun refreshGuaziRecommendation() {
-        if (rec.value.state == PartitionState.Ready && rec.value.videos.isNotEmpty()) return
+        val firstThree = partitions.value.take(GUAZI_RECOMMENDATION_SOURCE_COUNT)
+        if (!hasSettledGuaziRecommendationSource(firstThree.map { it.state })) return
         val firstTwo = partitions.value.take(2)
-        if (firstTwo.size < 2 || firstTwo.any { it.state == PartitionState.Loading }) return
+        val firstTwoSettled = firstTwo.size == 2 && firstTwo.all {
+            it.state == PartitionState.Ready || it.state == PartitionState.Empty || it.state == PartitionState.Error
+        }
 
         val candidates = ArrayList<Movie.Video>()
         val seen = HashSet<String>()
@@ -553,10 +562,20 @@ class HomeViewModel : ViewModel() {
                 val identity = recommendationIdentity(video)
                 if (seen.add(identity)) candidates.add(video)
             }
-        if (candidates.isEmpty()) return
+        if (candidates.isEmpty()) {
+            if (firstThree.size == GUAZI_RECOMMENDATION_SOURCE_COUNT && firstThree.all {
+                    it.state == PartitionState.Ready || it.state == PartitionState.Empty
+                            || it.state == PartitionState.Error
+                }
+            ) {
+                rec.value = Rec(PartitionState.Empty, emptyList())
+            }
+            return
+        }
 
         val day = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
-        val cached = readDailyRecommendation(day, candidates)
+        // 先用最先返回的栏目填充推荐；前两个栏目都结束后再固定当天的推荐结果。
+        val cached = if (firstTwoSettled) readDailyRecommendation(day, candidates) else emptyList()
         val selected = if (cached.isNotEmpty()) {
             cached
         } else {
@@ -569,7 +588,7 @@ class HomeViewModel : ViewModel() {
             if (picked.size < GUAZI_RECOMMENDATION_SIZE) {
                 addStableSample(picked, candidates, GUAZI_RECOMMENDATION_SIZE - picked.size, seed + 47L)
             }
-            persistDailyRecommendation(day, picked)
+            if (firstTwoSettled) persistDailyRecommendation(day, picked)
             picked
         }
         if (selected.isEmpty()) return
